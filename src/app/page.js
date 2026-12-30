@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Bike,
@@ -81,6 +81,32 @@ export default function Home() {
       return matchesCategory && matchesQuery;
     });
   }, [activeCategory, query]);
+
+  useEffect(() => {
+    const revealTargets = document.querySelectorAll(
+      ".scroll-reveal:not(.is-visible)",
+    );
+
+    if (!("IntersectionObserver" in window)) {
+      revealTargets.forEach((element) => element.classList.add("is-visible"));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -36px 0px" },
+    );
+
+    revealTargets.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [filteredProducts]);
 
   function toggleShortlist(productId) {
     setShortlistedIds((current) =>
@@ -208,7 +234,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="px-5 pt-7 md:px-10 md:pt-10 lg:px-16">
+      <section className="scroll-reveal px-5 pt-7 md:px-10 md:pt-10 lg:px-16">
         <div className="mb-4 flex items-end justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-white">
@@ -231,8 +257,8 @@ export default function Home() {
             return (
               <article
                 key={product.id}
-                className="group animate-fade-up overflow-hidden rounded-[22px] border border-white/[0.06] bg-zinc-900 shadow-lg shadow-black/10 transition-transform duration-300 md:hover:-translate-y-1"
-                style={{ animationDelay: `${Math.min(index, 5) * 65}ms` }}
+                className="group scroll-reveal overflow-hidden rounded-[22px] border border-white/[0.06] bg-zinc-900 shadow-lg shadow-black/10 transition-transform duration-300 md:hover:-translate-y-1"
+                style={{ transitionDelay: `${Math.min(index, 5) * 55}ms` }}
               >
                 <ProductImage product={product} />
                 <div className="p-4">
@@ -333,7 +359,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="px-5 pt-6 md:px-10 lg:px-16">
+      <section className="scroll-reveal px-5 pt-6 md:px-10 lg:px-16">
         <div className="relative overflow-hidden rounded-[22px] border border-emerald-400/15 bg-gradient-to-br from-emerald-950/70 via-zinc-900 to-zinc-900 p-5">
           <div className="absolute -right-6 -top-8 h-32 w-32 rounded-full bg-emerald-400/10 blur-2xl" />
           <div className="relative">
